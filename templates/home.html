@@ -1,0 +1,233 @@
+<h1>Стрічка постів</h1>
+
+{% if user.is_authenticated %}
+
+    <h3>
+        Привіт, {{ user.username }} 😎
+    </h3>
+
+    <form action="{% url 'logout' %}" method="POST">
+
+        {% csrf_token %}
+
+        <button type="submit">
+            Вийти
+        </button>
+
+    </form>
+
+{% else %}
+
+    <a href="{% url 'login' %}">
+        Логін
+    </a>
+
+    <br><br>
+
+    <a href="{% url 'register' %}">
+        Реєстрація
+    </a>
+
+{% endif %}
+
+<hr>
+
+{% if user.is_authenticated %}
+
+    <a href="{% url 'create-post' %}" style="
+        display:inline-block;
+        padding:10px;
+        background:rgb(10, 182, 10);
+        color:white;
+        text-decoration:none;
+        border-radius:8px;
+        margin-bottom:5px;
+    ">
+        ➕ Створити пост
+    </a>
+
+    <a href="{% url 'profile' user.username %}">
+        👤 Мій профіль
+    </a>
+
+<br><br>
+
+{% else %}
+
+    <p>
+        Увійди щоб створювати пости 😎
+    </p>
+
+{% endif %}
+
+{% for post in posts %}
+
+<div style="border:1px solid black; padding:10px; margin:10px;">
+
+    <h3>
+        <a href="{% url 'profile' post.author.username %}">
+            {{ post.author.username }}
+        </a>
+    </h3>
+
+    <p>
+        {{ post.content }}
+    </p>
+
+    <p>
+        <a href="{% url 'post-like' post.id %}">
+            ❤️ Лайк ({{ post.postlike_set.count }})
+        </a>
+    </p>
+
+    <small>
+        {{ post.created_at }}
+    </small>
+
+    <br><br>
+
+    <button onclick="toggleComments('{{ post.id }}')">
+        Коментарі
+    </button>
+
+    <div
+        id="comments-{{ post.id }}"
+        style="display:none; margin-top:15px;"
+    >
+
+        <hr>
+
+        <h4>
+            Коментарі:
+        </h4>
+
+        {% for comment in post.comments.all %}
+
+            <div style="margin-left:20px; border-left:2px solid gray; padding-left:10px; margin-bottom:10px;">
+
+                <b>
+                    <a href="{% url 'profile' comment.author.username %}">
+                        {{ comment.author.username }}
+                    </a>
+                </b>
+
+                <p>
+                    {{ comment.content }}
+                </p>
+
+                <p>
+                    <a href="{% url 'comment-like' comment.id %}">
+                        ❤️ Лайк ({{ comment.commentlike_set.count }})
+                    </a>
+                </p>
+
+
+                <small>
+                    {{ comment.created_at }}
+                </small>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                Коментарів ще нема 😢
+            </p>
+
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+
+        <form method="POST">
+
+    {% csrf_token %}
+
+    <input
+        type="hidden"
+        name="post_id"
+        value="{{ post.id }}"
+    >
+
+    <textarea
+        name="content"
+        rows="3"
+        cols="40"
+        placeholder="Написати коментар..."
+    ></textarea>
+
+    <br><br>
+
+    <button type="submit">
+        Написати коментар
+    </button>
+
+</form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<h2>
+    Постів поки нема 😭
+</h2>
+
+{% endfor %}
+
+<script>
+
+function toggleComments(postId) {
+
+    const el = document.getElementById('comments-' + postId);
+
+    if (el.style.display === 'none' || el.style.display === '') {
+        el.style.display = 'block';
+        updateUrl(postId, true);
+    } else {
+        el.style.display = 'none';
+        updateUrl(postId, false);
+    }
+}
+
+function updateUrl(postId, add) {
+
+    const url = new URL(window.location.href);
+    let open = url.searchParams.get('open');
+
+    let list = open ? open.split(',') : [];
+
+    if (add) {
+        if (!list.includes(postId)) {
+            list.push(postId);
+        }
+    } else {
+        list = list.filter(id => id !== postId);
+    }
+
+    if (list.length > 0) {
+        url.searchParams.set('open', list.join(','));
+    } else {
+        url.searchParams.delete('open');
+    }
+
+    window.history.replaceState({}, '', url);
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+const openPosts = urlParams.get('open');
+
+if (openPosts) {
+    const ids = openPosts.split(',');
+
+    ids.forEach(id => {
+        const el = document.getElementById('comments-' + id);
+        if (el) {
+            el.style.display = 'block';
+        }
+    });
+}
+
+</script>

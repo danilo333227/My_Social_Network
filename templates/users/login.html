@@ -1,0 +1,20 @@
+<h1>Логін</h1>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Увійти
+    </button>
+
+</form>
+
+<p>
+    Не маєте акаунту?
+    <a href="{% url 'register' %}">
+        Зареєструйтесь
+    </a>
+</p>

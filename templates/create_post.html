@@ -1,0 +1,15 @@
+<h1>Створити пост</h1>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <textarea name="content" rows="5" cols="40"></textarea>
+
+    <br><br>
+
+    <button type="submit">
+        Опублікувати
+    </button>
+
+</form>

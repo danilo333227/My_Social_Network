@@ -1,0 +1,135 @@
+<h1>
+    Профіль {{ profile_user.username }}
+</h1>
+
+<a href="{% url 'home' %}">
+    ← Назад
+</a>
+
+<hr>
+
+{% for post in posts %}
+
+<div style="border:1px solid black; padding:10px; margin:10px;">
+
+    <h3>
+        {{ post.author.username }}
+    </h3>
+
+    <p>
+        {{ post.content }}
+    </p>
+
+    <small>
+        {{ post.created_at }}
+    </small>
+
+    <br><br>
+
+    <a href="{% url 'post-like' post.id %}">
+        ❤️ Лайк ({{ post.postlike_set.count }})
+    </a>
+
+    <br><br>
+
+    <button onclick="toggleComments('{{ post.id }}')">
+    Коментарі
+</button>
+
+<div id="comments-{{ post.id }}" style="display:none;">
+
+    <hr>
+
+    <h4>
+        Коментарі:
+    </h4>
+
+    {% for comment in post.comments.all %}
+
+    <div style="
+        margin-left:20px;
+        border-left:2px solid gray;
+        padding-left:10px;
+        margin-bottom:10px;
+    ">
+
+        <b>
+            {{ comment.author.username }}
+        </b>
+
+        <p>
+            {{ comment.content }}
+        </p>
+
+        <small>
+            {{ comment.created_at }}
+        </small>
+
+        <br>
+
+        <a href="{% url 'comment-like' comment.id %}">
+            ❤️ Лайк ({{ comment.commentlike_set.count }})
+        </a>
+
+    </div>
+
+    {% empty %}
+
+    <p>
+        Коментарів ще нема 😢
+    </p>
+    
+
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="post_id"
+            value="{{ post.id }}"
+        >
+
+        <textarea
+            name="content"
+            rows="3"
+            cols="40"
+            placeholder="Написати коментар..."
+        ></textarea>
+
+        <br><br>
+
+        <button type="submit">
+            Написати коментар
+        </button>
+
+    </form>
+
+    {% endif %}
+
+</div>
+</div>
+{% endfor %}
+
+
+
+<script>
+
+function toggleComments(postId) {
+
+    const el = document.getElementById(
+        'comments-' + postId
+    );
+
+    if (el.style.display === 'none') {
+        el.style.display = 'block';
+    } else {
+        el.style.display = 'none';
+    }
+}
+
+</script>
